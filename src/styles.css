@@ -176,6 +176,165 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- Trips panel (record / replay) ---- */
+.trips {
+  position: absolute;
+  bottom: 18px;
+  left: 12px;
+  z-index: 1000;
+  width: 280px;
+  background: rgba(20, 22, 28, 0.86);
+  color: #fff;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.trips-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.trips-actions {
+  display: flex;
+  gap: 6px;
+}
+.trips-actions button {
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cfd6e2;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.trips-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.trips-list {
+  max-height: 180px;
+  overflow-y: auto;
+}
+.trips-empty {
+  padding: 14px 12px;
+  font-size: 12px;
+  color: #9aa3b2;
+}
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.trip-play {
+  border: 0;
+  background: #1a73e8;
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.trip-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trip-meta {
+  font-size: 11px;
+  color: #9aa3b2;
+}
+.trip-ic {
+  border: 0;
+  background: transparent;
+  color: #9aa3b2;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+}
+.trip-ic:hover {
+  color: #fff;
+}
+
+/* ---- Replay control bar ---- */
+.replay-bar {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(20, 22, 28, 0.9);
+  color: #fff;
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+.rb-ic {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.rb-track {
+  width: 160px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.rb-fill {
+  height: 100%;
+  background: #f5a623;
+}
+.rb-speed {
+  display: flex;
+  gap: 3px;
+}
+.rb-speed button {
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #cfd6e2;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rb-speed button.on {
+  background: #f5a623;
+  color: #1a1a1a;
+}
+.rb-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffd27f;
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* ---- Controls ---- */
 .controls {
   position: absolute;

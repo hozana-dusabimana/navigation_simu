@@ -9,8 +9,16 @@ import {
   useMap,
 } from 'react-leaflet'
 import { usePositionTracker } from './usePositionTracker'
+import { useReplay } from './useReplay'
 import RotatedImageOverlay from './RotatedImageOverlay'
 import { ROOMS } from './rooms'
+import {
+  loadTrips,
+  addTrip,
+  removeTrip,
+  geoJSONToTrip,
+  downloadGeoJSON,
+} from './trips'
 import {
   adaptiveDecimals,
   formatCoord,
@@ -73,6 +81,7 @@ export default function App() {
   const {
     position,
     path,
+    times,
     accuracy,
     lastStep,
     totalDistance,
@@ -83,10 +92,40 @@ export default function App() {
     reset,
   } = tracker
 
+  const replay = useReplay()
+  const fileInputRef = useRef(null)
+
   const followRef = useRef(true)
   const [layer, setLayer] = useState('both') // 'streets' | 'plan' | 'both'
   const [rotationDeg, setRotationDeg] = useState(0)
   const [selectedId, setSelectedId] = useState(null)
+  const [trips, setTrips] = useState(() => loadTrips())
+
+  // --- Trip actions ---
+  const saveCurrentTrip = () => {
+    if (path.length < 2) return
+    const name = `Trip ${trips.length + 1}`
+    setTrips(addTrip({ name, points: path, times }))
+  }
+  const deleteTrip = (id) => {
+    if (replay.trip && replay.trip.name && replay.playing) replay.stop()
+    setTrips(removeTrip(id))
+  }
+  const importTrip = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const trip = geoJSONToTrip(JSON.parse(reader.result))
+        setTrips(addTrip(trip))
+      } catch (err) {
+        alert('Could not parse GeoJSON: ' + err.message)
+      }
+    }
+    reader.readAsText(file)
+  }
   const showStreets = layer === 'streets' || layer === 'both'
   const showPlan = layer === 'plan' || layer === 'both'
 
@@ -196,6 +235,33 @@ export default function App() {
           />
         )}
 
+        {/* Replay: the trip route (dashed) + animated playback marker */}
+        {replay.trip && (
+          <>
+            <Polyline
+              positions={replay.trip.points}
+              pathOptions={{
+                color: '#f5a623',
+                weight: 3,
+                opacity: 0.6,
+                dashArray: '6 8',
+              }}
+            />
+            {replay.marker && (
+              <CircleMarker
+                center={replay.marker}
+                radius={10}
+                pathOptions={{
+                  color: '#fff',
+                  weight: 3,
+                  fillColor: '#f5a623',
+                  fillOpacity: 1,
+                }}
+              />
+            )}
+          </>
+        )}
+
         {/* The "you are here" blue dot */}
         <CircleMarker
           center={position}
@@ -208,7 +274,10 @@ export default function App() {
           }}
         />
 
-        <FollowCamera position={position} follow={followRef.current} />
+        <FollowCamera
+          position={replay.playing && replay.marker ? replay.marker : position}
+          follow={followRef.current}
+        />
       </MapContainer>
 
       {/* ---- HUD overlay ---- */}
@@ -267,6 +336,103 @@ export default function App() {
               </span>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ---- Trips (record / replay) ---- */}
+      <div className="trips">
+        <div className="trips-head">
+          <span>Trips</span>
+          <div className="trips-actions">
+            <button
+              onClick={saveCurrentTrip}
+              disabled={path.length < 2}
+              title="Save the current walked path"
+            >
+              ● Save walk
+            </button>
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              title="Import a .geojson trip"
+            >
+              ⤒ Import
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".geojson,.json,application/geo+json,application/json"
+              onChange={importTrip}
+              style={{ display: 'none' }}
+            />
+          </div>
+        </div>
+        <div className="trips-list">
+          {trips.length === 0 && (
+            <div className="trips-empty">
+              Walk around, then “Save walk” to record a trip.
+            </div>
+          )}
+          {trips.map((t) => (
+            <div className="trip-row" key={t.id}>
+              <button
+                className="trip-play"
+                onClick={() => replay.load(t)}
+                title="Load for replay"
+              >
+                ▶
+              </button>
+              <span className="trip-name">{t.name}</span>
+              <span className="trip-meta">{t.points.length} pts</span>
+              <button
+                className="trip-ic"
+                onClick={() => downloadGeoJSON(t)}
+                title="Export GeoJSON"
+              >
+                ⤓
+              </button>
+              <button
+                className="trip-ic"
+                onClick={() => deleteTrip(t.id)}
+                title="Delete"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ---- Replay control bar ---- */}
+      {replay.trip && (
+        <div className="replay-bar">
+          <button
+            className="rb-ic"
+            onClick={replay.playing ? replay.pause : replay.play}
+            title={replay.playing ? 'Pause' : 'Play'}
+          >
+            {replay.playing ? '⏸' : '▶'}
+          </button>
+          <button className="rb-ic" onClick={replay.stop} title="Stop">
+            ⏹
+          </button>
+          <div className="rb-track">
+            <div className="rb-fill" style={{ width: `${replay.progress * 100}%` }} />
+          </div>
+          <div className="rb-speed">
+            {[1, 2, 4].map((s) => (
+              <button
+                key={s}
+                className={replay.speed === s ? 'on' : ''}
+                onClick={() => replay.setSpeed(s)}
+              >
+                {s}×
+              </button>
+            ))}
+          </div>
+          <span className="rb-name">{replay.trip.name}</span>
+          <button className="rb-ic" onClick={replay.clear} title="Close replay">
+            ✕
+          </button>
         </div>
       )}
 

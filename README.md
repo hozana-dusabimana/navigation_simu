@@ -33,6 +33,9 @@ walking.
   building that isn't aligned to north ([RotatedImageOverlay.jsx](src/RotatedImageOverlay.jsx)).
 - **Clickable rooms** — tap a room marker to see its name, coordinates, and
   distance from you ([rooms.js](src/rooms.js)).
+- **Record / replay** — save a walked path, replay it as a timed animation
+  (1×/2×/4×), and export/import trips as GeoJSON. Trips persist in localStorage
+  ([useReplay.js](src/useReplay.js), [trips.js](src/trips.js)).
 
 ## Make it your building
 

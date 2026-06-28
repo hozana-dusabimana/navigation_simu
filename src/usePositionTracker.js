@@ -18,6 +18,7 @@ export function usePositionTracker(initialCenter) {
   const [position, setPosition] = useState(initialCenter)
   const [accuracy, setAccuracy] = useState(null) // meters, GPS only
   const [path, setPath] = useState([initialCenter])
+  const [times, setTimes] = useState(() => [Date.now()]) // ms per path point
   const [lastStep, setLastStep] = useState(null) // meters since previous fix
   const [totalDistance, setTotalDistance] = useState(0)
   const [error, setError] = useState(null)
@@ -36,6 +37,7 @@ export function usePositionTracker(initialCenter) {
     setLastStep(moved)
     setTotalDistance((d) => d + moved)
     setPath((p) => [...p, next])
+    setTimes((t) => [...t, Date.now()])
   }, [])
 
   // --- Real GPS source ---
@@ -70,6 +72,7 @@ export function usePositionTracker(initialCenter) {
     positionRef.current = initialCenter
     setPosition(initialCenter)
     setPath([initialCenter])
+    setTimes([Date.now()])
     setLastStep(null)
     setTotalDistance(0)
     setAccuracy(null)
@@ -78,6 +81,7 @@ export function usePositionTracker(initialCenter) {
   return {
     position,
     path,
+    times,
     accuracy,
     lastStep,
     totalDistance,
